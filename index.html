@@ -1,64 +1,658 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827"><title>متاهة الصحاب</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>متاهة الصحاب — أونلاين لشخصين</title>
+  <style>
+    :root {
+      --bg: #0f172a; --panel: #182235; --panel-2: #1f2d46; --text: #f1f5f9;
+      --muted: #94a3b8; --primary: #6366f1; --primary-hover: #4f46e5;
+      --wall: #0b1220; --path: #26354f; --border: rgba(255,255,255,0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top right, #1e293b, var(--bg) 60%);
+      color: var(--text); display: flex; justify-content: center; padding: 18px 12px 36px;
+    }
+    .wrap { width: 100%; max-width: 680px; }
+    header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .logo {
+      width: 46px; height: 46px; border-radius: 14px; background: var(--panel-2);
+      border: 1px solid var(--border); display: grid; place-items: center; font-size: 22px;
+    }
+    h1 { margin: 0; font-size: 1.3rem; }
+    header p { margin: 2px 0 0; color: var(--muted); font-size: 0.88rem; }
+    .badge {
+      margin-right: auto; padding: 6px 10px; border-radius: 999px; font-size: 0.78rem;
+      background: rgba(99,102,241,0.16); color: #c7d2fe; border: 1px solid rgba(99,102,241,0.4);
+    }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px; margin-bottom: 14px;
+    }
+    h2, h3 { margin: 0 0 8px; }
+    .muted { color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .q-grid { display: grid; gap: 10px; margin: 12px 0 14px; }
+    label { display: block; font-size: 0.86rem; color: #cbd5e1; margin-bottom: 5px; }
+    input {
+      width: 100%; padding: 11px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem;
+    }
+    button {
+      cursor: pointer; border: none; border-radius: 12px; padding: 11px 14px;
+      font-size: 0.94rem; font-weight: 600;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .primary { background: var(--primary); color: #fff; }
+    .primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .full { width: 100%; }
+    .textbtn { background: transparent; color: var(--muted); width: 100%; padding: 8px; }
+    .hidden { display: none !important; }
+    .error { color: #fca5a5; min-height: 20px; margin: 8px 0 0; font-size: 0.88rem; }
+    .code-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--bg); border: 1px dashed rgba(255,255,255,0.25);
+      border-radius: 12px; padding: 12px; margin: 12px 0;
+    }
+    .topline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .topline small { display: block; color: var(--muted); font-size: 0.76rem; }
+    .players { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; font-size: 0.84rem;
+      background: var(--panel-2); border: 1px solid var(--border);
+    }
+    .chip.active { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(99,102,241,0.25); }
+    .event {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.9rem;
+    }
+    .maze {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+      background: var(--bg); padding: 10px; border-radius: 14px; border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .cell {
+      aspect-ratio: 1 / 1; border-radius: 8px; display: grid; place-items: center;
+      font-size: 1.02rem; user-select: none;
+    }
+    .wall { background: var(--wall); }
+    .floor { background: var(--path); }
+    .gate-cell { background: rgba(245,158,11,0.22); border: 1px solid rgba(245,158,11,0.5); }
+    .goal-cell { background: rgba(16,185,129,0.25); border: 1px solid rgba(16,185,129,0.55); }
+    .visited { outline: 2px solid rgba(99,102,241,0.55); }
+    .controls {
+      display: grid; grid-template-columns: repeat(3, 64px);
+      justify-content: center; gap: 6px; margin-bottom: 10px;
+    }
+    .empty { visibility: hidden; }
+    .gate {
+      background: var(--panel-2); border: 1px solid rgba(245,158,11,0.45);
+      border-radius: 14px; padding: 14px; margin-top: 10px;
+    }
+    .gate-row { display: flex; gap: 8px; margin-top: 10px; }
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: #0b1220; color: #fff; border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 12px; font-size: 0.88rem; z-index: 50;
+    }
+  </style>
 </head>
 <body>
-<div class="glow g1"></div><div class="glow g2"></div>
-<main class="wrap">
-  <header><div class="logo">🧩</div><div><h1>متاهة الصحاب</h1><p>اعرف صاحبك… وافتح طريقك للنهاية!</p></div><span class="online">● أونلاين</span></header>
-  <section id="home" class="panel">
-    <h2>ابدأ مغامرتكم</h2>
-    <p class="muted">كل واحد يكتب إجاباته السرية، وبعدها حاولوا تعرفوا إجابات بعض عشان تفتحوا البوابات.</p>
-    <div class="grid2">
-      <button id="createBtn" class="primary">إنشاء غرفة جديدة</button>
-      <button id="joinBtn" class="secondary">الانضمام بكود</button>
-    </div>
-    <div id="joinBox" class="hidden">
-      <label>كود الغرفة</label><input id="roomCode" maxlength="6" placeholder="مثال: A1B2C3">
-    </div>
-    <div id="setup" class="hidden">
-      <label>اسمك</label><input id="playerName" maxlength="22" placeholder="اكتب اسمك">
-      <h3>إجاباتك السرية</h3><div id="questions"></div>
-      <button id="confirmBtn" class="primary full">تأكيد وبدء</button>
-    </div>
-    <p id="homeError" class="error"></p>
-  </section>
-
-  <section id="lobby" class="panel hidden">
-    <h2>الغرفة جاهزة 🎉</h2><p class="muted">ابعت الكود لصاحبك عشان يدخل من موبايله.</p>
-    <div class="room-code"><strong id="codeText"></strong><button id="copyBtn">نسخ الكود</button></div>
-    <p id="waitingText" class="muted">مستنيين اللاعب التاني...</p>
-  </section>
-
-  <section id="game" class="hidden">
-    <div class="topline panel">
-      <div><small>الغرفة</small><b id="gameCode"></b></div>
-      <div><small>الدور الحالي</small><b id="turnText"></b></div>
-      <div><small>النقاط</small><b id="scoreText"></b></div>
-    </div>
-    <div class="panel">
-      <div class="players" id="players"></div>
-      <div class="event" id="eventText">ابدأ التحرك في المتاهة.</div>
-      <div id="maze" class="maze"></div>
-      <div id="controls" class="controls"></div>
-      <div id="gateBox" class="gate hidden">
-        <h3>🔐 بوابة سؤال</h3><p id="gateQuestion"></p>
-        <input id="guessInput" placeholder="اكتب إجابتك هنا">
-        <p class="muted" id="attemptText">قدامك 3 محاولات</p>
-        <button id="guessBtn" class="primary full">تأكيد الإجابة</button>
+  <main class="wrap">
+    <header>
+      <div class="logo">🧩</div>
+      <div>
+        <h1>متاهة الصحاب</h1>
+        <p>تليفونين عن بُعد • لشخصين فقط</p>
       </div>
-    </div>
-    <div class="panel dfs">
-      <div class="dfsHead"><div><h3>🧠 استكشاف DFS</h3><p class="muted">شوف الخوارزمية بتدور على مسار إزاي.</p></div><button id="dfsBtn" class="secondary">شغّل DFS</button></div>
-      <p id="dfsStatus" class="muted">Stack = LIFO | Frontier = الخلايا المنتظرة | Explored = الخلايا المستكشفة</p>
-    </div>
-    <button id="leaveBtn" class="textbtn">الرجوع للبداية</button>
-  </section>
-  <footer>لعبة تجريبية للأصدقاء • لا تشاركوا معلومات حساسة في الإجابات</footer>
-</main>
-<div id="toast" class="toast"></div>
-<script src="/socket.io/socket.io.js"></script><script src="game.js"></script>
-</body></html>
+      <span class="badge" id="connBadge">غير متصل</span>
+    </header>
+
+    <section id="modeScreen" class="panel">
+      <h2>ابدأ غرفة خاصة لشخصين</h2>
+      <p class="muted">كل واحد يكتب معلوماته السرية على موبايله، والغرفة بتقفل تلقائياً بعد دخول الطرف التاني.</p>
+
+      <label for="myName">اسمك</label>
+      <input id="myName" maxlength="20" placeholder="مثال: سراج">
+
+      <div class="q-grid" id="questionsBox"></div>
+
+      <div class="grid2">
+        <button id="createRoomBtn" class="primary">إنشاء غرفة جديدة</button>
+        <button id="showJoinBtn" class="secondary">الانضمام بكود</button>
+      </div>
+
+      <div id="joinBox" class="hidden" style="margin-top:12px;">
+        <label for="joinCodeInput">كود الغرفة (6 حروف/أرقام)</label>
+        <div class="gate-row" style="margin-top:0;">
+          <input id="joinCodeInput" maxlength="6" placeholder="مثال: A1B2C3" style="text-transform:uppercase;">
+          <button id="joinRoomBtn" class="primary">دخول</button>
+        </div>
+      </div>
+      <p id="modeError" class="error"></p>
+    </section>
+
+    <section id="lobbyScreen" class="panel hidden">
+      <h2>الغرفة الخاصة جاهزة</h2>
+      <p class="muted">ابعت الكود ده لصاحبك بس. أول ما يدخل هتبدأ اللعبة تلقائياً ومفيش حد تالت هيقدر يدخل.</p>
+      <div class="code-box">
+        <strong id="roomCodeDisplay" style="font-size:1.35rem; letter-spacing:2px;"></strong>
+        <button id="copyCodeBtn" class="secondary">نسخ</button>
+      </div>
+      <p class="muted" id="lobbyStatus">في انتظار دخول اللاعب التاني...</p>
+      <button id="cancelLobbyBtn" class="textbtn">إلغاء الغرفة</button>
+    </section>
+
+    <section id="gameScreen" class="hidden">
+      <div class="panel topline">
+        <div><small>الغرفة</small><b id="gameCodeText">-</b></div>
+        <div><small>الدور الحالي</small><b id="turnText">-</b></div>
+        <div><small>النقاط</small><b id="scoreText">0 - 0</b></div>
+      </div>
+
+      <div class="panel">
+        <div class="players" id="playersChips"></div>
+        <div class="event" id="eventBox">اللعبة بدأت! كل بوابة 🔐 بتسألك عن معلومة سرية لصاحبك.</div>
+        <div id="mazeGrid" class="maze"></div>
+
+        <div class="controls">
+          <span class="empty"></span>
+          <button class="secondary" data-dir="-1,0">▲</button>
+          <span class="empty"></span>
+          <button class="secondary" data-dir="0,-1">◀</button>
+          <button class="secondary" data-dir="1,0">▼</button>
+          <button class="secondary" data-dir="0,1">▶</button>
+        </div>
+
+        <div id="gateBox" class="gate hidden">
+          <h3>🔐 بوابة سؤال عن الطرف التاني</h3>
+          <p id="gateQuestion" class="muted"></p>
+          <div class="gate-row">
+            <input id="guessInput" placeholder="اكتب إجابتك المتوقعة...">
+            <button id="guessBtn" class="primary">تأكيد</button>
+          </div>
+          <p id="attemptText" class="muted" style="margin-top:8px;">متبقي 3 محاولات</p>
+        </div>
+      </div>
+
+      <button id="leaveBtn" class="textbtn">الخروج من الغرفة</button>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script>
+    const QUESTIONS = [
+      { id: "food", q: "إيه أكلته المفضلة؟", ph: "مثال: كشري" },
+      { id: "drink", q: "إيه مشروبه اليومي المفضل؟", ph: "مثال: قهوة" },
+      { id: "hobby", q: "إيه أكتر حاجة بيحب يعملها وقت الفراغ؟", ph: "مثال: جيمينج" },
+      { id: "city", q: "نفسه يسافر فين أكتر مكان؟", ph: "مثال: إسكندرية" }
+    ];
+
+    const BASE_MAZE = [
+      [0, 0, 1, 2, 0, 0, 0],
+      [1, 0, 1, 0, 1, 1, 0],
+      [0, 2, 0, 0, 0, 1, 0],
+      [0, 1, 1, 1, 0, 2, 0],
+      [0, 0, 0, 2, 0, 1, 0],
+      [1, 1, 0, 1, 0, 0, 0],
+      [0, 0, 0, 1, 2, 0, 3]
+    ];
+
+    const PREFIX = "mazefriend2p-";
+    const $ = (id) => document.getElementById(id);
+
+    const app = {
+      role: null, // "host" | "guest"
+      roomCode: "",
+      peer: null,
+      conn: null,
+      locked: false,
+      myProfile: null,
+      state: null,
+      activeGate: null,
+      attemptsLeft: 3
+    };
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toast.t);
+      toast.t = setTimeout(() => el.classList.add("hidden"), 2300);
+    }
+
+    function normalize(s) {
+      return (s || "").toLowerCase().trim()
+        .replace(/[إأآا]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, " ");
+    }
+
+    function makeCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function renderQuestions() {
+      const box = $("questionsBox");
+      box.innerHTML = "";
+      QUESTIONS.forEach((item) => {
+        const div = document.createElement("div");
+        div.innerHTML = `<label for="q_${item.id}">${item.q}</label><input id="q_${item.id}" placeholder="${item.ph}" autocomplete="off">`;
+        box.appendChild(div);
+      });
+    }
+
+    function collectProfile() {
+      const name = $("myName").value.trim();
+      if (!name) return { error: "اكتب اسمك الأول." };
+      const answers = {};
+      for (const item of QUESTIONS) {
+        const v = $(`q_${item.id}`).value.trim();
+        if (!v) return { error: `جاوب على سؤال: "${item.q}"` };
+        answers[item.id] = v;
+      }
+      return { profile: { name, answers } };
+    }
+
+    function setBadge(text) {
+      $("connBadge").textContent = text;
+    }
+
+    function showScreen(id) {
+      ["modeScreen", "lobbyScreen", "gameScreen"].forEach((s) => $(s).classList.toggle("hidden", s !== id));
+    }
+
+    function send(msg) {
+      if (app.conn && app.conn.open) app.conn.send(msg);
+    }
+
+    function initGameState(p0, p1) {
+      return {
+        players: [
+          { name: p0.name, answers: p0.answers, pos: [0, 0], score: 0 },
+          { name: p1.name, answers: p1.answers, pos: [0, 0], score: 0 }
+        ],
+        turn: 0,
+        unlockedGates: [],
+        visited: ["0,0"],
+        event: "اللعبة بدأت! كل واحد يتحرك في دوره ويفتح بوابات صاحبك.",
+        finished: false
+      };
+    }
+
+    function gateQuestionForKey(key) {
+      const gates = [];
+      for (let r = 0; r < BASE_MAZE.length; r++) {
+        for (let c = 0; c < BASE_MAZE[r].length; c++) {
+          if (BASE_MAZE[r][c] === 2) gates.push(`${r},${c}`);
+        }
+      }
+      const idx = Math.max(0, gates.indexOf(key));
+      return QUESTIONS[idx % QUESTIONS.length];
+    }
+
+    function myTurnIndex() {
+      return app.role === "host" ? 0 : 1;
+    }
+
+    function renderGame() {
+      if (!app.state) return;
+      const st = app.state;
+      const myIdx = myTurnIndex();
+      const isMyTurn = st.turn === myIdx && !st.finished;
+
+      $("gameCodeText").textContent = app.roomCode;
+      $("turnText").textContent = st.turn === myIdx ? `دورك (${st.players[myIdx].name})` : `دور ${st.players[st.turn].name}`;
+      $("scoreText").textContent = `${st.players[0].score} - ${st.players[1].score}`;
+      $("eventBox").textContent = st.event;
+
+      $("playersChips").innerHTML = st.players.map((p, i) => `
+        <span class="chip ${i === st.turn ? "active" : ""}">
+          ${i === 0 ? "🟦" : "🟪"} ${p.name}${i === myIdx ? " (أنت)" : ""}: ${p.score} نقطة
+        </span>
+      `).join("");
+
+      const unlocked = new Set(st.unlockedGates);
+      const visited = new Set(st.visited);
+      const p0 = st.players[0].pos, p1 = st.players[1].pos;
+      const grid = $("mazeGrid");
+      grid.innerHTML = "";
+
+      for (let r = 0; r < BASE_MAZE.length; r++) {
+        for (let c = 0; c < BASE_MAZE[r].length; c++) {
+          const val = BASE_MAZE[r][c];
+          const key = `${r},${c}`;
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          if (val === 1) cell.classList.add("wall");
+          else if (val === 3) { cell.classList.add("goal-cell"); cell.textContent = "🏁"; }
+          else if (val === 2 && !unlocked.has(key)) { cell.classList.add("gate-cell"); cell.textContent = "🔐"; }
+          else cell.classList.add("floor");
+
+          if (visited.has(key)) cell.classList.add("visited");
+          const on0 = p0[0] === r && p0[1] === c;
+          const on1 = p1[0] === r && p1[1] === c;
+          if (on0 && on1) cell.textContent = "👥";
+          else if (on0) cell.textContent = "🟦";
+          else if (on1) cell.textContent = "🟪";
+          grid.appendChild(cell);
+        }
+      }
+
+      document.querySelectorAll(".controls button[data-dir]").forEach((btn) => {
+        btn.disabled = !isMyTurn || Boolean(app.activeGate);
+      });
+    }
+
+    function applyMove(actorIdx, dr, dc) {
+      const st = app.state;
+      if (!st || st.finished || st.turn !== actorIdx) return;
+
+      const player = st.players[actorIdx];
+      const nr = player.pos[0] + dr, nc = player.pos[1] + dc;
+      if (nr < 0 || nc < 0 || nr >= BASE_MAZE.length || nc >= BASE_MAZE[0].length) return;
+
+      const val = BASE_MAZE[nr][nc];
+      if (val === 1) {
+        if (actorIdx === myTurnIndex()) toast("حيطة! اختار اتجاه تاني");
+        return;
+      }
+
+      const key = `${nr},${nc}`;
+      const unlocked = new Set(st.unlockedGates);
+      if (val === 2 && !unlocked.has(key)) {
+        if (actorIdx === myTurnIndex()) {
+          const targetIdx = actorIdx === 0 ? 1 : 0;
+          const qObj = gateQuestionForKey(key);
+          app.activeGate = { key, targetIdx, qObj };
+          app.attemptsLeft = 3;
+          $("gateQuestion").textContent = qObj.q;
+          $("attemptText").textContent = "متبقي 3 محاولات";
+          $("guessInput").value = "";
+          $("gateBox").classList.remove("hidden");
+          $("guessInput").focus();
+        }
+        return;
+      }
+
+      player.pos = [nr, nc];
+      if (!st.visited.includes(key)) st.visited.push(key);
+
+      if (val === 3) {
+        st.finished = true;
+        player.score += 25;
+        st.event = `مبروك! ${player.name} وصل للنهاية وكسب اللعبة 🎉`;
+      } else {
+        st.event = `${player.name} اتحرك خطوة.`;
+        st.turn = actorIdx === 0 ? 1 : 0;
+      }
+      syncState();
+    }
+
+    function submitGuess(actorIdx, guessText) {
+      const st = app.state;
+      if (!st || st.finished || st.turn !== actorIdx) return;
+      const targetIdx = actorIdx === 0 ? 1 : 0;
+
+      // نتحقق من إجابة الطرف التاني عبر المضيف (أو محلياً لو أنا المضيف)
+      if (app.role === "host") {
+        const key = app.activeGate ? app.activeGate.key : null;
+        const qObj = app.activeGate ? app.activeGate.qObj : null;
+        if (!key || !qObj) return;
+
+        const guess = normalize(guessText);
+        const real = normalize(st.players[targetIdx].answers[qObj.id]);
+        const ok = real.includes(guess) || guess.includes(real);
+
+        if (ok) {
+          if (!st.unlockedGates.includes(key)) st.unlockedGates.push(key);
+          st.players[actorIdx].score += 10;
+          st.players[actorIdx].pos = key.split(",").map(Number);
+          if (!st.visited.includes(key)) st.visited.push(key);
+          st.event = `إجابة صحيحة! ${st.players[actorIdx].name} فتح البوابة (+10 نقاط).`;
+          st.turn = targetIdx;
+          app.activeGate = null;
+          $("gateBox").classList.add("hidden");
+          syncState();
+        } else {
+          app.attemptsLeft -= 1;
+          if (app.attemptsLeft > 0) {
+            $("attemptText").textContent = `غلط! متبقي ${app.attemptsLeft} محاولات`;
+            toast("حاول تاني");
+          } else {
+            st.event = `خلصت المحاولات! الإجابة كانت: "${st.players[targetIdx].answers[qObj.id]}" — الدور انتقل لـ ${st.players[targetIdx].name}.`;
+            st.turn = targetIdx;
+            app.activeGate = null;
+            $("gateBox").classList.add("hidden");
+            syncState();
+          }
+        }
+      } else {
+        send({ type: "guess", guess: guessText, gate: app.activeGate });
+      }
+    }
+
+    function syncState() {
+      renderGame();
+      if (app.role === "host") {
+        send({ type: "state", state: app.state });
+      }
+    }
+
+    function setupHostConnection(conn) {
+      if (app.locked) {
+        conn.on("open", () => {
+          conn.send({ type: "full" });
+          setTimeout(() => conn.close(), 300);
+        });
+        return;
+      }
+      app.locked = true;
+      app.conn = conn;
+      setBadge("متصل (2/2)");
+
+      conn.on("data", (msg) => {
+        if (msg.type === "hello") {
+          app.state = initGameState(app.myProfile, msg.profile);
+          showScreen("gameScreen");
+          syncState();
+        } else if (msg.type === "move") {
+          applyMove(1, msg.dr, msg.dc);
+        } else if (msg.type === "guess") {
+          const targetIdx = 0;
+          const key = msg.gate.key;
+          const qId = msg.gate.qObj.id;
+          const guess = normalize(msg.guess);
+          const real = normalize(app.state.players[targetIdx].answers[qId]);
+          const ok = real.includes(guess) || guess.includes(real);
+
+          if (ok) {
+            if (!app.state.unlockedGates.includes(key)) app.state.unlockedGates.push(key);
+            app.state.players[1].score += 10;
+            app.state.players[1].pos = key.split(",").map(Number);
+            if (!app.state.visited.includes(key)) app.state.visited.push(key);
+            app.state.event = `إجابة صحيحة! ${app.state.players[1].name} فتح البوابة (+10 نقاط).`;
+            app.state.turn = 0;
+            send({ type: "gate_result", ok: true });
+          } else {
+            const left = (msg.attemptsLeft ?? 3) - 1;
+            if (left > 0) {
+              send({ type: "gate_result", ok: false, attemptsLeft: left });
+            } else {
+              app.state.event = `خلصت المحاولات! الإجابة كانت: "${app.state.players[0].answers[qId]}" — الدور انتقل لـ ${app.state.players[0].name}.`;
+              app.state.turn = 0;
+              send({ type: "gate_result", ok: false, attemptsLeft: 0, answer: app.state.players[0].answers[qId] });
+            }
+          }
+          syncState();
+        }
+      });
+
+      conn.on("close", () => {
+        toast("الطرف التاني خرج من الغرفة");
+        resetApp();
+      });
+    }
+
+    function createRoom() {
+      const res = collectProfile();
+      if (res.error) { $("modeError").textContent = res.error; return; }
+      $("modeError").textContent = "";
+      app.myProfile = res.profile;
+      app.role = "host";
+      app.roomCode = makeCode();
+
+      const peer = new Peer(PREFIX + app.roomCode);
+      app.peer = peer;
+      setBadge("جاري الإنشاء...");
+
+      peer.on("open", () => {
+        $("roomCodeDisplay").textContent = app.roomCode;
+        showScreen("lobbyScreen");
+        setBadge("منتظر صاحبك");
+      });
+
+      peer.on("connection", setupHostConnection);
+      peer.on("error", () => {
+        $("modeError").textContent = "تعذر إنشاء الغرفة، جرّب تاني.";
+        resetApp();
+      });
+    }
+
+    function joinRoom() {
+      const res = collectProfile();
+      if (res.error) { $("modeError").textContent = res.error; return; }
+      const code = $("joinCodeInput").value.trim().toUpperCase();
+      if (code.length < 4) { $("modeError").textContent = "اكتب كود الغرفة صحيح."; return; }
+      $("modeError").textContent = "";
+
+      app.myProfile = res.profile;
+      app.role = "guest";
+      app.roomCode = code;
+
+      const peer = new Peer();
+      app.peer = peer;
+      setBadge("جاري الاتصال...");
+
+      peer.on("open", () => {
+        const conn = peer.connect(PREFIX + code);
+        app.conn = conn;
+
+        conn.on("open", () => {
+          setBadge("متصل (2/2)");
+          conn.send({ type: "hello", profile: app.myProfile });
+          showScreen("gameScreen");
+        });
+
+        conn.on("data", (msg) => {
+          if (msg.type === "full") {
+            toast("الغرفة مكتملة (لشخصين فقط)");
+            resetApp();
+          } else if (msg.type === "state") {
+            app.state = msg.state;
+            renderGame();
+            if (app.state.turn === 1 && !app.state.finished) {
+              const p = app.state.players[1].pos;
+              // لو الخطوة الجاية على بوابة نفتحها عند الضغط على الحركة
+            }
+          } else if (msg.type === "gate_result") {
+            if (msg.ok) {
+              app.activeGate = null;
+              $("gateBox").classList.add("hidden");
+              toast("إجابة صحيحة! البوابة اتفتحت");
+            } else if (msg.attemptsLeft > 0) {
+              app.attemptsLeft = msg.attemptsLeft;
+              $("attemptText").textContent = `غلط! متبقي ${msg.attemptsLeft} محاولات`;
+              toast("حاول تاني");
+            } else {
+              app.activeGate = null;
+              $("gateBox").classList.add("hidden");
+              toast(`خلصت المحاولات! الإجابة: ${msg.answer}`);
+            }
+            renderGame();
+          }
+        });
+
+        conn.on("close", () => {
+          toast("الاتصال اتقفل");
+          resetApp();
+        });
+      });
+
+      peer.on("error", () => {
+        $("modeError").textContent = "مش قادر أوصل للغرفة دي، اتأكد من الكود.";
+        resetApp();
+      });
+    }
+
+    function resetApp() {
+      try { app.conn?.close(); } catch {}
+      try { app.peer?.destroy(); } catch {}
+      app.role = null; app.roomCode = ""; app.peer = null; app.conn = null;
+      app.locked = false; app.state = null; app.activeGate = null;
+      $("gateBox").classList.add("hidden");
+      setBadge("غير متصل");
+      showScreen("modeScreen");
+    }
+
+    $("createRoomBtn").addEventListener("click", createRoom);
+    $("showJoinBtn").addEventListener("click", () => $("joinBox").classList.toggle("hidden"));
+    $("joinRoomBtn").addEventListener("click", joinRoom);
+    $("copyCodeBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(app.roomCode);
+      toast("تم نسخ الكود");
+    });
+    $("cancelLobbyBtn").addEventListener("click", resetApp);
+    $("leaveBtn").addEventListener("click", resetApp);
+
+    document.querySelectorAll(".controls button[data-dir]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!app.state || app.activeGate) return;
+        const myIdx = myTurnIndex();
+        if (app.state.turn !== myIdx) return;
+        const [dr, dc] = btn.dataset.dir.split(",").map(Number);
+
+        const p = app.state.players[myIdx];
+        const nr = p.pos[0] + dr, nc = p.pos[1] + dc;
+        const key = `${nr},${nc}`;
+        if (nr >= 0 && nc >= 0 && nr < BASE_MAZE.length && nc < BASE_MAZE[0].length &&
+            BASE_MAZE[nr][nc] === 2 && !app.state.unlockedGates.includes(key)) {
+          const qObj = gateQuestionForKey(key);
+          app.activeGate = { key, targetIdx: myIdx === 0 ? 1 : 0, qObj };
+          app.attemptsLeft = 3;
+          $("gateQuestion").textContent = qObj.q;
+          $("attemptText").textContent = "متبقي 3 محاولات";
+          $("guessInput").value = "";
+          $("gateBox").classList.remove("hidden");
+          $("guessInput").focus();
+          return;
+        }
+
+        if (app.role === "host") applyMove(0, dr, dc);
+        else send({ type: "move", dr, dc });
+      });
+    });
+
+    $("guessBtn").addEventListener("click", () => {
+      const val = $("guessInput").value.trim();
+      if (!val) return toast("اكتب إجابة الأول");
+      if (app.role === "host") {
+        submitGuess(0, val);
+      } else {
+        send({ type: "guess", guess: val, gate: app.activeGate, attemptsLeft: app.attemptsLeft });
+      }
+    });
+
+    renderQuestions();
+  </script>
+</body>
+</html>
