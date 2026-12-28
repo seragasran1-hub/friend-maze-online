@@ -178,8 +178,7 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    // ضع رابط Firebase Realtime Database هنا (بدون / في الآخر)
-    const FIREBASE_URL = "https://YOUR_DB_NAME.REGION.firebasedatabase.app";
+    const FIREBASE_URL = "https://mozti-maze-default-rtdb.firebaseio.com";
 
     const QUESTIONS = [
       { id: "food", q: "إيه أكلته المفضلة؟", ph: "مثال: كشري" },
@@ -307,5 +306,248 @@
         return `<span class="chip ${r.turn === i ? "active" : ""}">${i === 0 ? "🟦" : "🟪"} ${label}</span>`;
       }).join("");
 
-      const unlocked =
- 
+      const unlocked = new Set(r.unlockedGates || []);
+      const visited = new Set(r.visited || ["0,0"]);
+      const p0 = r.players?.[0]?.pos || [0, 0];
+      const p1 = r.players?.[1]?.pos || [0, 0];
+      const grid = $("mazeGrid");
+      grid.innerHTML = "";
+
+      for (let row = 0; row < BASE_MAZE.length; row++) {
+        for (let col = 0; col < BASE_MAZE[row].length; col++) {
+          const val = BASE_MAZE[row][col];
+          const key = `${row},${col}`;
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          if (val === 1) cell.classList.add("wall");
+          else if (val === 3) { cell.classList.add("goal-cell"); cell.textContent = "🏁"; }
+          else if (val === 2 && !unlocked.has(key)) { cell.classList.add("gate-cell"); cell.textContent = "🔐"; }
+          else cell.classList.add("floor");
+
+          if (visited.has(key)) cell.classList.add("visited");
+          const on0 = p0[0] === row && p0[1] === col;
+          const on1 = p1[0] === row && p1[1] === col;
+          if (on0 && on1) cell.textContent = "👥";
+          else if (on0) cell.textContent = "🟦";
+          else if (on1) cell.textContent = "🟪";
+          grid.appendChild(cell);
+        }
+      }
+
+      document.querySelectorAll(".controls button[data-dir]").forEach((btn) => {
+        btn.disabled = !isMyTurn || Boolean(app.activeGate);
+      });
+    }
+
+    function startPolling() {
+      clearInterval(app.pollTimer);
+      app.pollTimer = setInterval(async () => {
+        if (!app.code || !isFirebaseConfigured()) return;
+        try {
+          const remote = await fetchRoom(app.code);
+          if (remote) {
+            app.room = remote;
+            $("syncBadge").textContent = "مزامنة حية";
+            renderGame();
+          }
+        } catch {
+          $("syncBadge").textContent = "خطأ اتصال";
+        }
+      }, 2000);
+    }
+
+    async function enterSession(code, roleIndex, roomData) {
+      app.code = code;
+      app.roleIndex = roleIndex;
+      app.room = roomData;
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ code, roleIndex }));
+      $("setupScreen").classList.add("hidden");
+      $("gameScreen").classList.remove("hidden");
+      $("syncBadge").textContent = isFirebaseConfigured() ? "مزامنة حية" : "أضف FIREBASE_URL";
+      renderGame();
+      startPolling();
+    }
+
+    async function createRoom() {
+      const res = collectForm();
+      if (res.error) { $("setupError").textContent = res.error; return; }
+      $("setupError").textContent = "";
+
+      if (!isFirebaseConfigured()) {
+        $("setupError").textContent = "استبدل YOUR_DB_NAME في FIREBASE_URL برابط قاعدة Firebase أولاً.";
+        return;
+      }
+
+      try {
+        const existing = await fetchRoom(res.code);
+        if (existing && existing.players?.[0]?.name) {
+          $("setupError").textContent = "الكود ده مستخدم بالفعل؛ استخدم (انضمام بكود) أو اختار كود جديد.";
+          return;
+        }
+
+        const roomData = {
+          players: [res.profile, null],
+          turn: 0,
+          unlockedGates: [],
+          visited: ["0,0"],
+          event: "الغرفة اتعملت. ابعت رابط الدعوة أو الكود لصاحبك يدخل من موبايله.",
+          finished: false
+        };
+        await saveRoom(res.code, roomData);
+        await enterSession(res.code, 0, roomData);
+      } catch {
+        $("setupError").textContent = "تعذر الاتصال بـ Firebase؛ راجع الرابط وقواعد القراءة/الكتابة.";
+      }
+    }
+
+    async function joinRoom() {
+      const res = collectForm();
+      if (res.error) { $("setupError").textContent = res.error; return; }
+      $("setupError").textContent = "";
+
+      if (!isFirebaseConfigured()) {
+        $("setupError").textContent = "استبدل YOUR_DB_NAME في FIREBASE_URL برابط قاعدة Firebase أولاً.";
+        return;
+      }
+
+      try {
+        const existing = await fetchRoom(res.code);
+        if (!existing || !existing.players?.[0]?.name) {
+          $("setupError").textContent = "الغرفة مش موجودة، اتأكد من الكود مع صاحبك.";
+          return;
+        }
+        if (existing.players?.[1]?.name) {
+          $("setupError").textContent = "الغرفة مكتملة (لشخصين فقط).";
+          return;
+        }
+
+        existing.players[1] = res.profile;
+        existing.event = `اللاعبان جاهزان! الدور الأول على ${existing.players[0].name}.`;
+        await saveRoom(res.code, existing);
+        await enterSession(res.code, 1, existing);
+      } catch {
+        $("setupError").textContent = "تعذر الاتصال بـ Firebase؛ راجع الرابط وقواعد القراءة/الكتابة.";
+      }
+    }
+
+    async function move(dr, dc) {
+      const r = app.room;
+      if (!r || r.finished || r.turn !== app.roleIndex || app.activeGate) return;
+      const p = r.players[app.roleIndex];
+      const nr = p.pos[0] + dr, nc = p.pos[1] + dc;
+      if (nr < 0 || nc < 0 || nr >= BASE_MAZE.length || nc >= BASE_MAZE[0].length) return;
+
+      const val = BASE_MAZE[nr][nc];
+      if (val === 1) { toast("حيطة!"); return; }
+
+      const key = `${nr},${nc}`;
+      const unlocked = r.unlockedGates || [];
+      if (val === 2 && !unlocked.includes(key)) {
+        const targetIdx = app.roleIndex === 0 ? 1 : 0;
+        app.activeGate = { key, targetIdx, qObj: getGateQuestion(key) };
+        app.attemptsLeft = 3;
+        $("gateQuestion").textContent = app.activeGate.qObj.q;
+        $("attemptText").textContent = "متبقي 3 محاولات";
+        $("guessInput").value = "";
+        $("gateBox").classList.remove("hidden");
+        $("guessInput").focus();
+        return;
+      }
+
+      p.pos = [nr, nc];
+      r.visited = Array.from(new Set([...(r.visited || ["0,0"]), key]));
+      if (val === 3) {
+        r.finished = true;
+        p.score = (p.score || 0) + 25;
+        r.event = `مبروك! ${p.name} وصل للنهاية 🎉`;
+      } else {
+        r.event = `${p.name} اتحرك خطوة.`;
+        r.turn = app.roleIndex === 0 ? 1 : 0;
+      }
+      await saveRoom(app.code, r);
+      renderGame();
+    }
+
+    async function handleGuess() {
+      const r = app.room;
+      if (!r || !app.activeGate) return;
+      const raw = $("guessInput").value.trim();
+      if (!raw) { toast("اكتب إجابة الأول"); return; }
+
+      const { key, targetIdx, qObj } = app.activeGate;
+      const guess = normalize(raw);
+      const real = normalize(r.players[targetIdx]?.answers?.[qObj.id]);
+      const ok = real && (real.includes(guess) || guess.includes(real));
+
+      if (ok) {
+        r.unlockedGates = Array.from(new Set([...(r.unlockedGates || []), key]));
+        r.players[app.roleIndex].score = (r.players[app.roleIndex].score || 0) + 10;
+        r.players[app.roleIndex].pos = key.split(",").map(Number);
+        r.visited = Array.from(new Set([...(r.visited || ["0,0"]), key]));
+        r.event = `إجابة صحيحة! ${r.players[app.roleIndex].name} فتح البوابة (+10).`;
+        r.turn = targetIdx;
+        app.activeGate = null;
+        $("gateBox").classList.add("hidden");
+      } else {
+        app.attemptsLeft -= 1;
+        if (app.attemptsLeft > 0) {
+          $("attemptText").textContent = `غلط! متبقي ${app.attemptsLeft} محاولات`;
+          toast("حاول تاني");
+          return;
+        }
+        r.event = `خلصت المحاولات! الإجابة كانت: "${r.players[targetIdx]?.answers?.[qObj.id] || ""}".`;
+        r.turn = targetIdx;
+        app.activeGate = null;
+        $("gateBox").classList.add("hidden");
+      }
+      await saveRoom(app.code, r);
+      renderGame();
+    }
+
+    $("createBtn").addEventListener("click", createRoom);
+    $("joinBtn").addEventListener("click", joinRoom);
+    $("guessBtn").addEventListener("click", handleGuess);
+    $("guessInput").addEventListener("keydown", (e) => { if (e.key === "Enter") handleGuess(); });
+    $("copyInviteBtn").addEventListener("click", async () => {
+      const url = new URL(location.href);
+      url.searchParams.set("room", app.code);
+      try {
+        await navigator.clipboard?.writeText(url.toString());
+        toast("تم نسخ رابط الدعوة");
+      } catch {
+        toast(`الكود: ${app.code}`);
+      }
+    });
+    $("leaveBtn").addEventListener("click", () => {
+      clearInterval(app.pollTimer);
+      localStorage.removeItem(SESSION_KEY);
+      app.code = "";
+      $("gameScreen").classList.add("hidden");
+      $("setupScreen").classList.remove("hidden");
+    });
+
+    document.querySelectorAll(".controls button[data-dir]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [dr, dc] = btn.dataset.dir.split(",").map(Number);
+        move(dr, dc);
+      });
+    });
+
+    (async () => {
+      renderQuestions();
+      const paramRoom = new URLSearchParams(location.search).get("room");
+      if (paramRoom) $("roomCodeInput").value = paramRoom.toUpperCase();
+
+      if (!isFirebaseConfigured()) {
+        $("syncBadge").textContent = "أضف FIREBASE_URL";
+        return;
+      }
+      const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (saved?.code && (saved.roleIndex === 0 || saved.roleIndex === 1)) {
+        const remote = await fetchRoom(saved.code).catch(() => null);
+        if (remote) enterSession(saved.code, saved.roleIndex, remote);
+      }
+    })();
+  </script>
+</body>
+</html>
