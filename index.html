@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101827">
-  <title>متاهة الصحاب — أونلاين لشخصين</title>
+  <title>متاهة الصحاب — غرفة محفوظة</title>
   <style>
     :root {
       --bg: #0f172a; --panel: #182235; --panel-2: #1f2d46; --text: #f1f5f9;
@@ -18,7 +18,7 @@
       background: radial-gradient(circle at top right, #1e293b, var(--bg) 60%);
       color: var(--text); display: flex; justify-content: center; padding: 18px 12px 36px;
     }
-    .wrap { width: 100%; max-width: 680px; }
+    .wrap { width: 100%; max-width: 700px; }
     header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
     .logo {
       width: 46px; height: 46px; border-radius: 14px; background: var(--panel-2);
@@ -28,7 +28,7 @@
     header p { margin: 2px 0 0; color: var(--muted); font-size: 0.88rem; }
     .badge {
       margin-right: auto; padding: 6px 10px; border-radius: 999px; font-size: 0.78rem;
-      background: rgba(99,102,241,0.16); color: #c7d2fe; border: 1px solid rgba(99,102,241,0.4);
+      background: rgba(16,185,129,0.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35);
     }
     .panel {
       background: var(--panel); border: 1px solid var(--border);
@@ -36,8 +36,7 @@
     }
     h2, h3 { margin: 0 0 8px; }
     .muted { color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-    .q-grid { display: grid; gap: 10px; margin: 12px 0 14px; }
+    .q-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 12px 0 14px; }
     label { display: block; font-size: 0.86rem; color: #cbd5e1; margin-bottom: 5px; }
     input {
       width: 100%; padding: 11px 12px; border-radius: 12px;
@@ -47,19 +46,15 @@
       cursor: pointer; border: none; border-radius: 12px; padding: 11px 14px;
       font-size: 0.94rem; font-weight: 600;
     }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
     .primary { background: var(--primary); color: #fff; }
-    .primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .primary:hover { background: var(--primary-hover); }
     .secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
     .full { width: 100%; }
     .textbtn { background: transparent; color: var(--muted); width: 100%; padding: 8px; }
     .hidden { display: none !important; }
     .error { color: #fca5a5; min-height: 20px; margin: 8px 0 0; font-size: 0.88rem; }
-    .code-box {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--bg); border: 1px dashed rgba(255,255,255,0.25);
-      border-radius: 12px; padding: 12px; margin: 12px 0;
-    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .row > * { flex: 1 1 180px; }
     .topline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
     .topline small { display: block; color: var(--muted); font-size: 0.76rem; }
     .players { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -109,44 +104,31 @@
       <div class="logo">🧩</div>
       <div>
         <h1>متاهة الصحاب</h1>
-        <p>تليفونين عن بُعد • لشخصين فقط</p>
+        <p>غرفة محفوظة • 10 أسئلة سرية بين شخصين</p>
       </div>
-      <span class="badge" id="connBadge">غير متصل</span>
+      <span class="badge" id="saveBadge">حفظ تلقائي</span>
     </header>
 
-    <section id="modeScreen" class="panel">
-      <h2>ابدأ غرفة خاصة لشخصين</h2>
-      <p class="muted">كل واحد يكتب معلوماته السرية على موبايله، والغرفة بتقفل تلقائياً بعد دخول الطرف التاني.</p>
+    <section id="setupScreen" class="panel">
+      <h2 id="setupTitle">إعداد اللاعب الأول (1 من 2)</h2>
+      <p class="muted" id="setupHint">اكتب اسمك وإجاباتك السرية عن نفسك. الغرفة بتتحفظ تلقائياً لو خرجت من المتصفح.</p>
 
-      <label for="myName">اسمك</label>
-      <input id="myName" maxlength="20" placeholder="مثال: سراج">
+      <div class="row">
+        <div>
+          <label for="roomCodeInput">كود الغرفة (اختياري للاستئناف)</label>
+          <input id="roomCodeInput" maxlength="8" placeholder="مثال: FRIEND01" style="text-transform:uppercase;">
+        </div>
+        <div>
+          <label for="playerName">اسمك</label>
+          <input id="playerName" maxlength="20" placeholder="مثال: سراج">
+        </div>
+      </div>
 
       <div class="q-grid" id="questionsBox"></div>
 
-      <div class="grid2">
-        <button id="createRoomBtn" class="primary">إنشاء غرفة جديدة</button>
-        <button id="showJoinBtn" class="secondary">الانضمام بكود</button>
-      </div>
-
-      <div id="joinBox" class="hidden" style="margin-top:12px;">
-        <label for="joinCodeInput">كود الغرفة (6 حروف/أرقام)</label>
-        <div class="gate-row" style="margin-top:0;">
-          <input id="joinCodeInput" maxlength="6" placeholder="مثال: A1B2C3" style="text-transform:uppercase;">
-          <button id="joinRoomBtn" class="primary">دخول</button>
-        </div>
-      </div>
-      <p id="modeError" class="error"></p>
-    </section>
-
-    <section id="lobbyScreen" class="panel hidden">
-      <h2>الغرفة الخاصة جاهزة</h2>
-      <p class="muted">ابعت الكود ده لصاحبك بس. أول ما يدخل هتبدأ اللعبة تلقائياً ومفيش حد تالت هيقدر يدخل.</p>
-      <div class="code-box">
-        <strong id="roomCodeDisplay" style="font-size:1.35rem; letter-spacing:2px;"></strong>
-        <button id="copyCodeBtn" class="secondary">نسخ</button>
-      </div>
-      <p class="muted" id="lobbyStatus">في انتظار دخول اللاعب التاني...</p>
-      <button id="cancelLobbyBtn" class="textbtn">إلغاء الغرفة</button>
+      <button id="savePlayerBtn" class="primary full">حفظ بيانات اللاعب الأول</button>
+      <button id="resumeBtn" class="secondary full hidden" style="margin-top:8px;">استئناف الغرفة المحفوظة</button>
+      <p id="setupError" class="error"></p>
     </section>
 
     <section id="gameScreen" class="hidden">
@@ -158,7 +140,7 @@
 
       <div class="panel">
         <div class="players" id="playersChips"></div>
-        <div class="event" id="eventBox">اللعبة بدأت! كل بوابة 🔐 بتسألك عن معلومة سرية لصاحبك.</div>
+        <div class="event" id="eventBox">ابدأ التحرك؛ كل بوابة 🔐 بتسألك عن إجابة الطرف التاني.</div>
         <div id="mazeGrid" class="maze"></div>
 
         <div class="controls">
@@ -171,7 +153,7 @@
         </div>
 
         <div id="gateBox" class="gate hidden">
-          <h3>🔐 بوابة سؤال عن الطرف التاني</h3>
+          <h3>🔐 بوابة سؤال عن <span id="targetName"></span></h3>
           <p id="gateQuestion" class="muted"></p>
           <div class="gate-row">
             <input id="guessInput" placeholder="اكتب إجابتك المتوقعة...">
@@ -181,44 +163,60 @@
         </div>
       </div>
 
-      <button id="leaveBtn" class="textbtn">الخروج من الغرفة</button>
+      <div class="row">
+        <button id="switchTurnBtn" class="secondary">تبديل الدور يدوياً</button>
+        <button id="resetRoomBtn" class="textbtn">مسح الغرفة والبدء من جديد</button>
+      </div>
     </section>
   </main>
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script>
+    // اختياري: ضع رابط Firebase Realtime Database هنا لمزامنة الغرف بين جهازين بعد الخروج
+    const FIREBASE_URL = "";
+
     const QUESTIONS = [
       { id: "food", q: "إيه أكلته المفضلة؟", ph: "مثال: كشري" },
       { id: "drink", q: "إيه مشروبه اليومي المفضل؟", ph: "مثال: قهوة" },
       { id: "hobby", q: "إيه أكتر حاجة بيحب يعملها وقت الفراغ؟", ph: "مثال: جيمينج" },
-      { id: "city", q: "نفسه يسافر فين أكتر مكان؟", ph: "مثال: إسكندرية" }
+      { id: "city", q: "نفسه يسافر فين أكتر مكان؟", ph: "مثال: إسكندرية" },
+      { id: "movie", q: "إيه نوع الأفلام أو المسلسلات المفضل ليه؟", ph: "مثال: أكشن" },
+      { id: "color", q: "إيه لونه المفضل؟", ph: "مثال: أزرق" },
+      { id: "time", q: "بيصحى أو يسهر أكتر امتى؟", ph: "مثال: بليل" },
+      { id: "pet", q: "بيحب القطط ولا الكلاب أكتر؟", ph: "مثال: قطط" },
+      { id: "song", q: "إيه مود الأغاني أو المزيكا المفضل ليه؟", ph: "مثال: هادي" },
+      { id: "fear", q: "إيه أكتر حاجة بتوتره أو بيخاف منها؟", ph: "مثال: المرتفعات" }
     ];
 
+    // 0: ممر, 1: حائط, 2: بوابة سؤال, 3: النهاية
     const BASE_MAZE = [
-      [0, 0, 1, 2, 0, 0, 0],
+      [0, 0, 1, 2, 0, 2, 0],
       [1, 0, 1, 0, 1, 1, 0],
-      [0, 2, 0, 0, 0, 1, 0],
+      [0, 2, 0, 2, 0, 1, 0],
       [0, 1, 1, 1, 0, 2, 0],
-      [0, 0, 0, 2, 0, 1, 0],
-      [1, 1, 0, 1, 0, 0, 0],
-      [0, 0, 0, 1, 2, 0, 3]
+      [0, 2, 0, 2, 0, 1, 0],
+      [1, 1, 0, 1, 2, 0, 0],
+      [0, 0, 2, 1, 2, 0, 3]
     ];
 
-    const PREFIX = "mazefriend2p-";
+    const STORAGE_KEY = "friend_maze_saved_v2";
     const $ = (id) => document.getElementById(id);
 
-    const app = {
-      role: null, // "host" | "guest"
-      roomCode: "",
-      peer: null,
-      conn: null,
-      locked: false,
-      myProfile: null,
-      state: null,
+    const state = {
+      code: "FRIEND01",
+      setupIndex: 0,
+      players: [
+        { name: "", answers: {}, pos: [0, 0], score: 0 },
+        { name: "", answers: {}, pos: [0, 0], score: 0 }
+      ],
+      turn: 0,
+      unlockedGates: [],
+      visited: ["0,0"],
+      event: "ابدأ التحرك؛ كل بوابة 🔐 بتسألك عن إجابة الطرف التاني.",
       activeGate: null,
-      attemptsLeft: 3
+      attemptsLeft: 3,
+      finished: false
     };
 
     function toast(msg) {
@@ -226,70 +224,75 @@
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(toast.t);
-      toast.t = setTimeout(() => el.classList.add("hidden"), 2300);
+      toast.t = setTimeout(() => el.classList.add("hidden"), 2200);
     }
 
-    function normalize(s) {
-      return (s || "").toLowerCase().trim()
+    function normalize(str) {
+      return (str || "").toLowerCase().trim()
         .replace(/[إأآا]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, " ");
     }
 
-    function makeCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let out = "";
-      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
-      return out;
+    async function persistState() {
+      const payload = JSON.stringify(state);
+      localStorage.setItem(STORAGE_KEY, payload);
+      if (FIREBASE_URL) {
+        try {
+          await fetch(`${FIREBASE_URL.replace(/\/$/, "")}/rooms/${state.code}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: payload
+          });
+        } catch {}
+      }
+    }
+
+    async function loadSavedState(code) {
+      if (FIREBASE_URL && code) {
+        try {
+          const res = await fetch(`${FIREBASE_URL.replace(/\/$/, "")}/rooms/${code}.json`);
+          if (res.ok) {
+            const remote = await res.json();
+            if (remote && remote.players) return remote;
+          }
+        } catch {}
+      }
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!code || parsed.code === code) return parsed;
+      } catch {}
+      return null;
     }
 
     function renderQuestions() {
       const box = $("questionsBox");
       box.innerHTML = "";
       QUESTIONS.forEach((item) => {
-        const div = document.createElement("div");
-        div.innerHTML = `<label for="q_${item.id}">${item.q}</label><input id="q_${item.id}" placeholder="${item.ph}" autocomplete="off">`;
-        box.appendChild(div);
+        const d = document.createElement("div");
+        d.innerHTML = `<label for="q_${item.id}">${item.q}</label><input id="q_${item.id}" placeholder="${item.ph}" autocomplete="off">`;
+        box.appendChild(d);
       });
     }
 
-    function collectProfile() {
-      const name = $("myName").value.trim();
-      if (!name) return { error: "اكتب اسمك الأول." };
-      const answers = {};
-      for (const item of QUESTIONS) {
-        const v = $(`q_${item.id}`).value.trim();
-        if (!v) return { error: `جاوب على سؤال: "${item.q}"` };
-        answers[item.id] = v;
-      }
-      return { profile: { name, answers } };
+    function renderSetup() {
+      const idx = state.setupIndex;
+      $("setupTitle").textContent = `إعداد اللاعب ${idx === 0 ? "الأول" : "التاني"} (${idx + 1} من 2)`;
+      $("setupHint").textContent = idx === 0
+        ? "اكتب كود الغرفة واسمك وإجاباتك الـ 10 السرية، وبعدها سلّم الجهاز أو أرسل الرابط."
+        : "دور اللاعب التاني يكتب اسمه وإجاباته السرية بدون ما يشوف إجابات الأول.";
+      $("roomCodeInput").value = state.code || "FRIEND01";
+      $("playerName").value = state.players[idx]?.name || "";
+      renderQuestions();
+      QUESTIONS.forEach((item) => {
+        const el = $(`q_${item.id}`);
+        if (el && state.players[idx]?.answers?.[item.id]) el.value = state.players[idx].answers[item.id];
+      });
+      $("savePlayerBtn").textContent = idx === 0 ? "حفظ بيانات اللاعب الأول" : "حفظ وبدء المتاهة";
+      $("setupError").textContent = "";
     }
 
-    function setBadge(text) {
-      $("connBadge").textContent = text;
-    }
-
-    function showScreen(id) {
-      ["modeScreen", "lobbyScreen", "gameScreen"].forEach((s) => $(s).classList.toggle("hidden", s !== id));
-    }
-
-    function send(msg) {
-      if (app.conn && app.conn.open) app.conn.send(msg);
-    }
-
-    function initGameState(p0, p1) {
-      return {
-        players: [
-          { name: p0.name, answers: p0.answers, pos: [0, 0], score: 0 },
-          { name: p1.name, answers: p1.answers, pos: [0, 0], score: 0 }
-        ],
-        turn: 0,
-        unlockedGates: [],
-        visited: ["0,0"],
-        event: "اللعبة بدأت! كل واحد يتحرك في دوره ويفتح بوابات صاحبك.",
-        finished: false
-      };
-    }
-
-    function gateQuestionForKey(key) {
+    function getGateQuestion(key) {
       const gates = [];
       for (let r = 0; r < BASE_MAZE.length; r++) {
         for (let c = 0; c < BASE_MAZE[r].length; c++) {
@@ -300,30 +303,24 @@
       return QUESTIONS[idx % QUESTIONS.length];
     }
 
-    function myTurnIndex() {
-      return app.role === "host" ? 0 : 1;
-    }
-
     function renderGame() {
-      if (!app.state) return;
-      const st = app.state;
-      const myIdx = myTurnIndex();
-      const isMyTurn = st.turn === myIdx && !st.finished;
+      $("setupScreen").classList.add("hidden");
+      $("gameScreen").classList.remove("hidden");
 
-      $("gameCodeText").textContent = app.roomCode;
-      $("turnText").textContent = st.turn === myIdx ? `دورك (${st.players[myIdx].name})` : `دور ${st.players[st.turn].name}`;
-      $("scoreText").textContent = `${st.players[0].score} - ${st.players[1].score}`;
-      $("eventBox").textContent = st.event;
+      $("gameCodeText").textContent = state.code;
+      $("turnText").textContent = state.players[state.turn].name;
+      $("scoreText").textContent = `${state.players[0].score} - ${state.players[1].score}`;
+      $("eventBox").textContent = state.event;
 
-      $("playersChips").innerHTML = st.players.map((p, i) => `
-        <span class="chip ${i === st.turn ? "active" : ""}">
-          ${i === 0 ? "🟦" : "🟪"} ${p.name}${i === myIdx ? " (أنت)" : ""}: ${p.score} نقطة
+      $("playersChips").innerHTML = state.players.map((p, i) => `
+        <span class="chip ${i === state.turn ? "active" : ""}">
+          ${i === 0 ? "🟦" : "🟪"} ${p.name}: ${p.score} نقطة
         </span>
       `).join("");
 
-      const unlocked = new Set(st.unlockedGates);
-      const visited = new Set(st.visited);
-      const p0 = st.players[0].pos, p1 = st.players[1].pos;
+      const unlocked = new Set(state.unlockedGates);
+      const visited = new Set(state.visited);
+      const p0 = state.players[0].pos, p1 = state.players[1].pos;
       const grid = $("mazeGrid");
       grid.innerHTML = "";
 
@@ -348,311 +345,148 @@
         }
       }
 
-      document.querySelectorAll(".controls button[data-dir]").forEach((btn) => {
-        btn.disabled = !isMyTurn || Boolean(app.activeGate);
-      });
+      if (state.activeGate) {
+        const target = state.players[state.activeGate.targetIdx];
+        $("targetName").textContent = target.name;
+        $("gateQuestion").textContent = state.activeGate.qObj.q;
+        $("attemptText").textContent = `متبقي ${state.attemptsLeft} محاولات`;
+        $("gateBox").classList.remove("hidden");
+      } else {
+        $("gateBox").classList.add("hidden");
+      }
     }
 
-    function applyMove(actorIdx, dr, dc) {
-      const st = app.state;
-      if (!st || st.finished || st.turn !== actorIdx) return;
+    async function handleSavePlayer() {
+      const code = ($("roomCodeInput").value.trim() || "FRIEND01").toUpperCase();
+      const name = $("playerName").value.trim();
+      if (!name) { $("setupError").textContent = "اكتب اسمك الأول."; return; }
 
-      const player = st.players[actorIdx];
-      const nr = player.pos[0] + dr, nc = player.pos[1] + dc;
+      const answers = {};
+      for (const item of QUESTIONS) {
+        const v = $(`q_${item.id}`).value.trim();
+        if (!v) { $("setupError").textContent = `جاوب على: "${item.q}"`; return; }
+        answers[item.id] = v;
+      }
+
+      state.code = code;
+      state.players[state.setupIndex].name = name;
+      state.players[state.setupIndex].answers = answers;
+
+      if (state.setupIndex === 0) {
+        state.setupIndex = 1;
+        await persistState();
+        renderSetup();
+        toast("تم حفظ اللاعب الأول");
+      } else {
+        state.finished = false;
+        await persistState();
+        renderGame();
+      }
+    }
+
+    async function move(dr, dc) {
+      if (state.activeGate || state.finished) return;
+      const p = state.players[state.turn];
+      const nr = p.pos[0] + dr, nc = p.pos[1] + dc;
       if (nr < 0 || nc < 0 || nr >= BASE_MAZE.length || nc >= BASE_MAZE[0].length) return;
 
       const val = BASE_MAZE[nr][nc];
-      if (val === 1) {
-        if (actorIdx === myTurnIndex()) toast("حيطة! اختار اتجاه تاني");
-        return;
-      }
+      if (val === 1) { toast("حيطة!"); return; }
 
       const key = `${nr},${nc}`;
-      const unlocked = new Set(st.unlockedGates);
-      if (val === 2 && !unlocked.has(key)) {
-        if (actorIdx === myTurnIndex()) {
-          const targetIdx = actorIdx === 0 ? 1 : 0;
-          const qObj = gateQuestionForKey(key);
-          app.activeGate = { key, targetIdx, qObj };
-          app.attemptsLeft = 3;
-          $("gateQuestion").textContent = qObj.q;
-          $("attemptText").textContent = "متبقي 3 محاولات";
-          $("guessInput").value = "";
-          $("gateBox").classList.remove("hidden");
-          $("guessInput").focus();
-        }
+      if (val === 2 && !state.unlockedGates.includes(key)) {
+        const targetIdx = state.turn === 0 ? 1 : 0;
+        state.activeGate = { key, targetIdx, qObj: getGateQuestion(key) };
+        state.attemptsLeft = 3;
+        await persistState();
+        renderGame();
+        $("guessInput").value = "";
+        $("guessInput").focus();
         return;
       }
 
-      player.pos = [nr, nc];
-      if (!st.visited.includes(key)) st.visited.push(key);
+      p.pos = [nr, nc];
+      if (!state.visited.includes(key)) state.visited.push(key);
 
       if (val === 3) {
-        st.finished = true;
-        player.score += 25;
-        st.event = `مبروك! ${player.name} وصل للنهاية وكسب اللعبة 🎉`;
+        state.finished = true;
+        p.score += 25;
+        state.event = `مبروك! ${p.name} وصل للنهاية 🎉`;
       } else {
-        st.event = `${player.name} اتحرك خطوة.`;
-        st.turn = actorIdx === 0 ? 1 : 0;
+        state.event = `${p.name} اتحرك خطوة.`;
+        state.turn = state.turn === 0 ? 1 : 0;
       }
-      syncState();
-    }
-
-    function submitGuess(actorIdx, guessText) {
-      const st = app.state;
-      if (!st || st.finished || st.turn !== actorIdx) return;
-      const targetIdx = actorIdx === 0 ? 1 : 0;
-
-      // نتحقق من إجابة الطرف التاني عبر المضيف (أو محلياً لو أنا المضيف)
-      if (app.role === "host") {
-        const key = app.activeGate ? app.activeGate.key : null;
-        const qObj = app.activeGate ? app.activeGate.qObj : null;
-        if (!key || !qObj) return;
-
-        const guess = normalize(guessText);
-        const real = normalize(st.players[targetIdx].answers[qObj.id]);
-        const ok = real.includes(guess) || guess.includes(real);
-
-        if (ok) {
-          if (!st.unlockedGates.includes(key)) st.unlockedGates.push(key);
-          st.players[actorIdx].score += 10;
-          st.players[actorIdx].pos = key.split(",").map(Number);
-          if (!st.visited.includes(key)) st.visited.push(key);
-          st.event = `إجابة صحيحة! ${st.players[actorIdx].name} فتح البوابة (+10 نقاط).`;
-          st.turn = targetIdx;
-          app.activeGate = null;
-          $("gateBox").classList.add("hidden");
-          syncState();
-        } else {
-          app.attemptsLeft -= 1;
-          if (app.attemptsLeft > 0) {
-            $("attemptText").textContent = `غلط! متبقي ${app.attemptsLeft} محاولات`;
-            toast("حاول تاني");
-          } else {
-            st.event = `خلصت المحاولات! الإجابة كانت: "${st.players[targetIdx].answers[qObj.id]}" — الدور انتقل لـ ${st.players[targetIdx].name}.`;
-            st.turn = targetIdx;
-            app.activeGate = null;
-            $("gateBox").classList.add("hidden");
-            syncState();
-          }
-        }
-      } else {
-        send({ type: "guess", guess: guessText, gate: app.activeGate });
-      }
-    }
-
-    function syncState() {
+      await persistState();
       renderGame();
-      if (app.role === "host") {
-        send({ type: "state", state: app.state });
-      }
     }
 
-    function setupHostConnection(conn) {
-      if (app.locked) {
-        conn.on("open", () => {
-          conn.send({ type: "full" });
-          setTimeout(() => conn.close(), 300);
-        });
-        return;
-      }
-      app.locked = true;
-      app.conn = conn;
-      setBadge("متصل (2/2)");
+    async function handleGuess() {
+      if (!state.activeGate || state.finished) return;
+      const rawGuess = $("guessInput").value.trim();
+      if (!rawGuess) { toast("اكتب إجابة الأول"); return; }
 
-      conn.on("data", (msg) => {
-        if (msg.type === "hello") {
-          app.state = initGameState(app.myProfile, msg.profile);
-          showScreen("gameScreen");
-          syncState();
-        } else if (msg.type === "move") {
-          applyMove(1, msg.dr, msg.dc);
-        } else if (msg.type === "guess") {
-          const targetIdx = 0;
-          const key = msg.gate.key;
-          const qId = msg.gate.qObj.id;
-          const guess = normalize(msg.guess);
-          const real = normalize(app.state.players[targetIdx].answers[qId]);
-          const ok = real.includes(guess) || guess.includes(real);
+      const guess = normalize(rawGuess);
+      const { key, targetIdx, qObj } = state.activeGate;
+      const real = normalize(state.players[targetIdx].answers[qObj.id]);
+      const ok = real.includes(guess) || guess.includes(real);
 
-          if (ok) {
-            if (!app.state.unlockedGates.includes(key)) app.state.unlockedGates.push(key);
-            app.state.players[1].score += 10;
-            app.state.players[1].pos = key.split(",").map(Number);
-            if (!app.state.visited.includes(key)) app.state.visited.push(key);
-            app.state.event = `إجابة صحيحة! ${app.state.players[1].name} فتح البوابة (+10 نقاط).`;
-            app.state.turn = 0;
-            send({ type: "gate_result", ok: true });
-          } else {
-            const left = (msg.attemptsLeft ?? 3) - 1;
-            if (left > 0) {
-              send({ type: "gate_result", ok: false, attemptsLeft: left });
-            } else {
-              app.state.event = `خلصت المحاولات! الإجابة كانت: "${app.state.players[0].answers[qId]}" — الدور انتقل لـ ${app.state.players[0].name}.`;
-              app.state.turn = 0;
-              send({ type: "gate_result", ok: false, attemptsLeft: 0, answer: app.state.players[0].answers[qId] });
-            }
-          }
-          syncState();
+      if (ok) {
+        if (!state.unlockedGates.includes(key)) state.unlockedGates.push(key);
+        state.players[state.turn].score += 10;
+        state.players[state.turn].pos = key.split(",").map(Number);
+        if (!state.visited.includes(key)) state.visited.push(key);
+        state.event = `إجابة صحيحة! ${state.players[state.turn].name} فتح البوابة (+10).`;
+        state.activeGate = null;
+        state.turn = targetIdx;
+      } else {
+        state.attemptsLeft -= 1;
+        if (state.attemptsLeft <= 0) {
+          state.event = `خلصت المحاولات! الإجابة كانت: "${state.players[targetIdx].answers[qObj.id]}".`;
+          state.activeGate = null;
+          state.turn = targetIdx;
+        } else {
+          toast(`غلط! متبقي ${state.attemptsLeft} محاولات`);
         }
-      });
-
-      conn.on("close", () => {
-        toast("الطرف التاني خرج من الغرفة");
-        resetApp();
-      });
+      }
+      await persistState();
+      renderGame();
     }
 
-    function createRoom() {
-      const res = collectProfile();
-      if (res.error) { $("modeError").textContent = res.error; return; }
-      $("modeError").textContent = "";
-      app.myProfile = res.profile;
-      app.role = "host";
-      app.roomCode = makeCode();
-
-      const peer = new Peer(PREFIX + app.roomCode);
-      app.peer = peer;
-      setBadge("جاري الإنشاء...");
-
-      peer.on("open", () => {
-        $("roomCodeDisplay").textContent = app.roomCode;
-        showScreen("lobbyScreen");
-        setBadge("منتظر صاحبك");
-      });
-
-      peer.on("connection", setupHostConnection);
-      peer.on("error", () => {
-        $("modeError").textContent = "تعذر إنشاء الغرفة، جرّب تاني.";
-        resetApp();
-      });
-    }
-
-    function joinRoom() {
-      const res = collectProfile();
-      if (res.error) { $("modeError").textContent = res.error; return; }
-      const code = $("joinCodeInput").value.trim().toUpperCase();
-      if (code.length < 4) { $("modeError").textContent = "اكتب كود الغرفة صحيح."; return; }
-      $("modeError").textContent = "";
-
-      app.myProfile = res.profile;
-      app.role = "guest";
-      app.roomCode = code;
-
-      const peer = new Peer();
-      app.peer = peer;
-      setBadge("جاري الاتصال...");
-
-      peer.on("open", () => {
-        const conn = peer.connect(PREFIX + code);
-        app.conn = conn;
-
-        conn.on("open", () => {
-          setBadge("متصل (2/2)");
-          conn.send({ type: "hello", profile: app.myProfile });
-          showScreen("gameScreen");
-        });
-
-        conn.on("data", (msg) => {
-          if (msg.type === "full") {
-            toast("الغرفة مكتملة (لشخصين فقط)");
-            resetApp();
-          } else if (msg.type === "state") {
-            app.state = msg.state;
-            renderGame();
-            if (app.state.turn === 1 && !app.state.finished) {
-              const p = app.state.players[1].pos;
-              // لو الخطوة الجاية على بوابة نفتحها عند الضغط على الحركة
-            }
-          } else if (msg.type === "gate_result") {
-            if (msg.ok) {
-              app.activeGate = null;
-              $("gateBox").classList.add("hidden");
-              toast("إجابة صحيحة! البوابة اتفتحت");
-            } else if (msg.attemptsLeft > 0) {
-              app.attemptsLeft = msg.attemptsLeft;
-              $("attemptText").textContent = `غلط! متبقي ${msg.attemptsLeft} محاولات`;
-              toast("حاول تاني");
-            } else {
-              app.activeGate = null;
-              $("gateBox").classList.add("hidden");
-              toast(`خلصت المحاولات! الإجابة: ${msg.answer}`);
-            }
-            renderGame();
-          }
-        });
-
-        conn.on("close", () => {
-          toast("الاتصال اتقفل");
-          resetApp();
-        });
-      });
-
-      peer.on("error", () => {
-        $("modeError").textContent = "مش قادر أوصل للغرفة دي، اتأكد من الكود.";
-        resetApp();
-      });
-    }
-
-    function resetApp() {
-      try { app.conn?.close(); } catch {}
-      try { app.peer?.destroy(); } catch {}
-      app.role = null; app.roomCode = ""; app.peer = null; app.conn = null;
-      app.locked = false; app.state = null; app.activeGate = null;
-      $("gateBox").classList.add("hidden");
-      setBadge("غير متصل");
-      showScreen("modeScreen");
-    }
-
-    $("createRoomBtn").addEventListener("click", createRoom);
-    $("showJoinBtn").addEventListener("click", () => $("joinBox").classList.toggle("hidden"));
-    $("joinRoomBtn").addEventListener("click", joinRoom);
-    $("copyCodeBtn").addEventListener("click", () => {
-      navigator.clipboard?.writeText(app.roomCode);
-      toast("تم نسخ الكود");
+    $("savePlayerBtn").addEventListener("click", handleSavePlayer);
+    $("guessBtn").addEventListener("click", handleGuess);
+    $("guessInput").addEventListener("keydown", (e) => { if (e.key === "Enter") handleGuess(); });
+    $("switchTurnBtn").addEventListener("click", async () => {
+      state.turn = state.turn === 0 ? 1 : 0;
+      state.event = `تم تبديل الدور إلى ${state.players[state.turn].name}.`;
+      await persistState();
+      renderGame();
     });
-    $("cancelLobbyBtn").addEventListener("click", resetApp);
-    $("leaveBtn").addEventListener("click", resetApp);
+    $("resetRoomBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    });
+    $("resumeBtn").addEventListener("click", async () => {
+      const code = ($("roomCodeInput").value.trim() || "FRIEND01").toUpperCase();
+      const saved = await loadSavedState(code);
+      if (!saved) { toast("لا توجد غرفة محفوظة بهذا الكود"); return; }
+      Object.assign(state, saved);
+      renderGame();
+    });
 
     document.querySelectorAll(".controls button[data-dir]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        if (!app.state || app.activeGate) return;
-        const myIdx = myTurnIndex();
-        if (app.state.turn !== myIdx) return;
         const [dr, dc] = btn.dataset.dir.split(",").map(Number);
-
-        const p = app.state.players[myIdx];
-        const nr = p.pos[0] + dr, nc = p.pos[1] + dc;
-        const key = `${nr},${nc}`;
-        if (nr >= 0 && nc >= 0 && nr < BASE_MAZE.length && nc < BASE_MAZE[0].length &&
-            BASE_MAZE[nr][nc] === 2 && !app.state.unlockedGates.includes(key)) {
-          const qObj = gateQuestionForKey(key);
-          app.activeGate = { key, targetIdx: myIdx === 0 ? 1 : 0, qObj };
-          app.attemptsLeft = 3;
-          $("gateQuestion").textContent = qObj.q;
-          $("attemptText").textContent = "متبقي 3 محاولات";
-          $("guessInput").value = "";
-          $("gateBox").classList.remove("hidden");
-          $("guessInput").focus();
-          return;
-        }
-
-        if (app.role === "host") applyMove(0, dr, dc);
-        else send({ type: "move", dr, dc });
+        move(dr, dc);
       });
     });
 
-    $("guessBtn").addEventListener("click", () => {
-      const val = $("guessInput").value.trim();
-      if (!val) return toast("اكتب إجابة الأول");
-      if (app.role === "host") {
-        submitGuess(0, val);
-      } else {
-        send({ type: "guess", guess: val, gate: app.activeGate, attemptsLeft: app.attemptsLeft });
+    (async () => {
+      renderSetup();
+      const saved = await loadSavedState("");
+      if (saved && saved.players?.[0]?.name && saved.players?.[1]?.name) {
+        $("resumeBtn").classList.remove("hidden");
       }
-    });
-
-    renderQuestions();
+    })();
   </script>
 </body>
 </html>
