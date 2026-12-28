@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>متاهة الصحاب</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="glow g1"></div><div class="glow g2"></div>
+<main class="wrap">
+  <header><div class="logo">🧩</div><div><h1>متاهة الصحاب</h1><p>اعرف صاحبك… وافتح طريقك للنهاية!</p></div><span class="online">● أونلاين</span></header>
+  <section id="home" class="panel">
+    <h2>ابدأ مغامرتكم</h2>
+    <p class="muted">كل واحد يكتب إجاباته السرية، وبعدها حاولوا تعرفوا إجابات بعض عشان تفتحوا البوابات.</p>
+    <div class="grid2">
+      <button id="createBtn" class="primary">إنشاء غرفة جديدة</button>
+      <button id="joinBtn" class="secondary">الانضمام بكود</button>
+    </div>
+    <div id="joinBox" class="hidden">
+      <label>كود الغرفة</label><input id="roomCode" maxlength="6" placeholder="مثال: A1B2C3">
+    </div>
+    <div id="setup" class="hidden">
+      <label>اسمك</label><input id="playerName" maxlength="22" placeholder="اكتب اسمك">
+      <h3>إجاباتك السرية</h3><div id="questions"></div>
+      <button id="confirmBtn" class="primary full">تأكيد وبدء</button>
+    </div>
+    <p id="homeError" class="error"></p>
+  </section>
+
+  <section id="lobby" class="panel hidden">
+    <h2>الغرفة جاهزة 🎉</h2><p class="muted">ابعت الكود لصاحبك عشان يدخل من موبايله.</p>
+    <div class="room-code"><strong id="codeText"></strong><button id="copyBtn">نسخ الكود</button></div>
+    <p id="waitingText" class="muted">مستنيين اللاعب التاني...</p>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="topline panel">
+      <div><small>الغرفة</small><b id="gameCode"></b></div>
+      <div><small>الدور الحالي</small><b id="turnText"></b></div>
+      <div><small>النقاط</small><b id="scoreText"></b></div>
+    </div>
+    <div class="panel">
+      <div class="players" id="players"></div>
+      <div class="event" id="eventText">ابدأ التحرك في المتاهة.</div>
+      <div id="maze" class="maze"></div>
+      <div id="controls" class="controls"></div>
+      <div id="gateBox" class="gate hidden">
+        <h3>🔐 بوابة سؤال</h3><p id="gateQuestion"></p>
+        <input id="guessInput" placeholder="اكتب إجابتك هنا">
+        <p class="muted" id="attemptText">قدامك 3 محاولات</p>
+        <button id="guessBtn" class="primary full">تأكيد الإجابة</button>
+      </div>
+    </div>
+    <div class="panel dfs">
+      <div class="dfsHead"><div><h3>🧠 استكشاف DFS</h3><p class="muted">شوف الخوارزمية بتدور على مسار إزاي.</p></div><button id="dfsBtn" class="secondary">شغّل DFS</button></div>
+      <p id="dfsStatus" class="muted">Stack = LIFO | Frontier = الخلايا المنتظرة | Explored = الخلايا المستكشفة</p>
+    </div>
+    <button id="leaveBtn" class="textbtn">الرجوع للبداية</button>
+  </section>
+  <footer>لعبة تجريبية للأصدقاء • لا تشاركوا معلومات حساسة في الإجابات</footer>
+</main>
+<div id="toast" class="toast"></div>
+<script src="/socket.io/socket.io.js"></script><script src="game.js"></script>
+</body></html>
